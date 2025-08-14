@@ -1,0 +1,939 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Study 1 — AI 서비스 로봇 인식조사</title>
+  <!-- Tailwind (CDN) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .likert td { padding: 6px 4px; text-align:center; }
+    .page { display:none; }
+    .page.active { display:block; }
+    .btn { @apply px-5 py-2 rounded bg-blue-600 text-white disabled:opacity-50; }
+    .btn-secondary { @apply px-5 py-2 rounded bg-slate-200; }
+    .req::after { content:" *"; color:#e11d48; }
+    .card { @apply bg-white rounded-2xl shadow p-6; }
+    .opt { @apply inline-flex items-center gap-2; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <div class="max-w-3xl mx-auto p-4 sm:p-6">
+    <header class="mb-4">
+      <h1 class="text-2xl font-bold">AI 서비스 로봇에 대한 직원들의 인식조사 &lt;Study 1&gt;</h1>
+      <p class="text-sm text-slate-600">부산대학교 · ㈜한국데이터연구소 (2025-08-12)</p>
+    </header>
+
+    <!-- Progress -->
+    <div id="progressWrap" class="w-full bg-slate-200 h-2 rounded mb-4">
+      <div id="progressBar" class="h-2 bg-blue-600 rounded" style="width:0%"></div>
+    </div>
+
+    <!-- PAGES -->
+    <form id="survey" class="space-y-4">
+
+      <!-- Page 0: 안내/동의 -->
+      <section class="page active" data-page="0">
+        <div class="card space-y-4">
+          <p class="text-sm">
+            본 조사는 「통계법」 제33·34조에 따라 비밀이 보장되며, 연구 목적에만 사용됩니다.
+            모든 문항은 순차적으로 제시됩니다.
+          </p>
+          <div>
+            <label class="opt">
+              <input type="checkbox" id="consent" /> <span>위 내용에 동의하고 참여합니다.</span>
+            </label>
+          </div>
+          <div class="flex gap-3">
+            <button type="button" class="btn" id="next0" disabled>시작하기</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Page 1: 스크리닝 SQ1~SQ5 -->
+      <section class="page" data-page="1">
+        <div class="card space-y-5">
+          <h2 class="text-xl font-semibold">Screening</h2>
+
+          <div>
+            <label class="req font-medium">SQ1. 귀하의 성별</label>
+            <div class="mt-2 grid grid-cols-2 gap-2">
+              <label class="opt"><input type="radio" name="SQ1_gender" value="남성"> 남성</label>
+              <label class="opt"><input type="radio" name="SQ1_gender" value="여성"> 여성</label>
+            </div>
+          </div>
+
+          <div>
+            <label class="req font-medium">SQ2. 출생년도</label>
+            <input type="number" min="1940" max="2010" step="1" id="SQ2_birth" class="mt-2 w-40 border rounded px-3 py-2" placeholder="예: 1990">
+            <p class="text-xs text-slate-500">만 20세 이상만 참여 가능 (제출 시 자동 확인)</p>
+          </div>
+
+          <div>
+            <label class="req font-medium">SQ3. 현재 서비스업(호텔·레스토랑·카페 등) 종사 여부</label>
+            <div class="mt-2 grid grid-cols-2 gap-2">
+              <label class="opt"><input type="radio" name="SQ3_service" value="예"> 예</label>
+              <label class="opt"><input type="radio" name="SQ3_service" value="아니오"> 아니오</label>
+            </div>
+          </div>
+
+          <div>
+            <label class="font-medium">SQ4. 현재 업종(복수 선택 가능)</label>
+            <div class="mt-2 grid grid-cols-2 gap-2">
+              <label class="opt"><input type="checkbox" name="SQ4_sector" value="호텔"> 호텔</label>
+              <label class="opt"><input type="checkbox" name="SQ4_sector" value="레스토랑/외식업"> 레스토랑/외식업</label>
+              <label class="opt"><input type="checkbox" name="SQ4_sector" value="카페/베이커리"> 카페/베이커리</label>
+              <label class="opt"><input type="checkbox" name="SQ4_sector" value="기타"> 기타</label>
+            </div>
+          </div>
+
+          <div>
+            <label class="font-medium">SQ5. 현재 직무 유형</label>
+            <div class="mt-2 grid grid-cols-1 gap-2">
+              <label class="opt"><input type="radio" name="SQ5_role" value="고객 응대/프런트"> 고객 응대/프런트</label>
+              <label class="opt"><input type="radio" name="SQ5_role" value="서비스 제공"> 서비스 제공(서빙, 음료 제조 등)</label>
+              <label class="opt"><input type="radio" name="SQ5_role" value="매장 관리/운영/사무"> 매장 관리/운영/사무</label>
+              <label class="opt"><input type="radio" name="SQ5_role" value="기타"> 기타</label>
+            </div>
+          </div>
+
+          <div class="flex gap-3">
+            <button type="button" class="btn-secondary" data-prev>이전</button>
+            <button type="button" class="btn" data-next>다음</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Page 2: Info1 (10초 대기) -->
+      <section class="page" data-page="2">
+        <div class="card space-y-4">
+          <h2 class="text-xl font-semibold">Info1. AI 서비스 로봇 안내</h2>
+          <p>
+            ‘AI 서비스 로봇’이란, 카페·레스토랑·호텔 등에서 고객과 상호작용하며 안내·서빙·정보 제공 등의 기능을 수행하는 로봇을 의미합니다.
+            사람처럼 말하거나 표정을 지을 수 있고, 유머나 공감 표현을 사용할 수도 있습니다.
+          </p>
+          <p class="text-sm text-slate-600">다음으로 넘어가기까지 <span id="hold1">10</span>초</p>
+          <div class="flex gap-3">
+            <button type="button" class="btn" id="nextInfo1" disabled>다음</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Page 3: 시나리오 A/B + 이해도/조작점검(Q6~Q10) -->
+      <section class="page" data-page="3">
+        <div class="card space-y-5">
+          <h2 class="text-xl font-semibold">시나리오 1 (동료 관계: <span id="labelF1"></span>)</h2>
+          <div id="scenarioF1" class="space-y-3"></div>
+          <div id="imgF2wrap1"></div>
+
+          <hr class="my-4">
+
+          <div>
+            <label class="req font-medium">Q6. 귀하는 어디에서 일을 하고 있습니까?</label>
+            <div class="mt-2 grid grid-cols-2 gap-2">
+              <label class="opt"><input type="radio" name="Q6_work" value="호텔"> 호텔</label>
+              <label class="opt"><input type="radio" name="Q6_work" value="레스토랑"> 레스토랑</label>
+              <label class="opt"><input type="radio" name="Q6_work" value="커피숍"> 커피숍</label>
+              <label class="opt"><input type="radio" name="Q6_work" value="공항"> 공항</label>
+            </div>
+          </div>
+
+          <div id="Q7wrap"></div>
+
+          <div id="Q8_10" class="space-y-4"></div>
+
+          <div class="flex gap-3">
+            <button type="button" class="btn-secondary" data-prev>이전</button>
+            <button type="button" class="btn" data-next>다음</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Page 4: 문1~문3 -->
+      <section class="page" data-page="4">
+        <div class="card space-y-5">
+          <h2 class="text-xl font-semibold">Ⅰ. 시나리오 상황에 대한 인식 평가</h2>
+          <div id="M1" class="space-y-6"></div>
+          <div id="M2" class="space-y-6"></div>
+          <div id="M3" class="space-y-6"></div>
+          <div class="flex gap-3">
+            <button type="button" class="btn-secondary" data-prev>이전</button>
+            <button type="button" class="btn" data-next>다음</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Page 5: Info4 a/b + 이해도(SQ1~SQ4) -->
+      <section class="page" data-page="5">
+        <div class="card space-y-5">
+          <h2 class="text-xl font-semibold">시나리오 2 (로봇 외형: <span id="labelF2"></span>)</h2>
+          <div id="scenarioF2" class="space-y-3"></div>
+          <div id="imgF2wrap2"></div>
+
+          <hr class="my-4">
+
+          <div>
+            <label class="req font-medium">SQ1. 귀하는 어디에서 일을 하고 있습니까?</label>
+            <div class="mt-2 grid grid-cols-2 gap-2">
+              <label class="opt"><input type="radio" name="SQ1_work2" value="호텔"> 호텔</label>
+              <label class="opt"><input type="radio" name="SQ1_work2" value="레스토랑"> 레스토랑</label>
+              <label class="opt"><input type="radio" name="SQ1_work2" value="커피숍"> 커피숍</label>
+              <label class="opt"><input type="radio" name="SQ1_work2" value="공항"> 공항</label>
+            </div>
+          </div>
+
+          <div>
+            <label class="req font-medium">SQ2. 이 로봇은 어떤 행동을 했습니까?</label>
+            <div class="mt-2 grid grid-cols-1 gap-2" id="SQ2_robotAct">
+              <!-- 조건과 무관, 정답: "당신을 도와주며 위로해 준다" -->
+            </div>
+          </div>
+
+          <div id="SQ3_4" class="space-y-4"></div>
+
+          <div class="flex gap-3">
+            <button type="button" class="btn-secondary" data-prev>이전</button>
+            <button type="button" class="btn" data-next>다음</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Page 6: 외형 평가(SQ5~SQ7) -->
+      <section class="page" data-page="6">
+        <div class="card space-y-5">
+          <h2 class="text-xl font-semibold">로봇 외형 및 전반 평가</h2>
+          <div id="imgOnly" class="mb-2"></div>
+          <div id="SQ5_7" class="space-y-6"></div>
+          <div class="flex gap-3">
+            <button type="button" class="btn-secondary" data-prev>이전</button>
+            <button type="button" class="btn" data-next>다음</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Page 7: 문4~문9 -->
+      <section class="page" data-page="7">
+        <div class="card space-y-5">
+          <h2 class="text-xl font-semibold">Ⅱ. Aa/Ab/Ba/Bb 상황 후 평가</h2>
+          <div id="M4" class="space-y-6"></div>
+          <div id="M5" class="space-y-6"></div>
+          <div id="M6" class="space-y-6"></div>
+          <div id="M7" class="space-y-6"></div>
+          <div id="M8" class="space-y-6"></div>
+          <div id="M9" class="space-y-6"></div>
+          <div class="flex gap-3">
+            <button type="button" class="btn-secondary" data-prev>이전</button>
+            <button type="button" class="btn" data-next>다음</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Page 8: DQ1~DQ8 + TECH(14) -->
+      <section class="page" data-page="8">
+        <div class="card space-y-5">
+          <h2 class="text-xl font-semibold">응답자 특성</h2>
+          <div id="DQwrap" class="space-y-6"></div>
+          <h3 class="text-lg font-semibold">기술 인식 및 수용 성향</h3>
+          <div id="TECHwrap" class="space-y-6"></div>
+          <div class="flex gap-3">
+            <button type="button" class="btn-secondary" data-prev>이전</button>
+            <button type="button" class="btn" data-next>다음</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Page 9: 제출 -->
+      <section class="page" data-page="9">
+        <div class="card space-y-4">
+          <h2 class="text-xl font-semibold">제출</h2>
+          <p id="submitMsg" class="text-sm">
+            제출을 누르면 응답이 CSV로 저장되고 선택적으로 스프레드시트로 전송됩니다.
+          </p>
+          <div class="flex gap-3">
+            <button type="button" class="btn-secondary" data-prev>이전</button>
+            <button type="button" class="btn" id="submitBtn">제출하기</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Termination Page (hidden, programmatically shown) -->
+      <section class="page" data-page="X" id="terminated" style="display:none">
+        <div class="card space-y-3">
+          <h2 class="text-xl font-semibold">조사 종료</h2>
+          <p id="termReason">참여 기준 또는 시나리오 이해도 기준에 부합하지 않아 조사가 종료됩니다. 참여해 주셔서 감사합니다.</p>
+        </div>
+      </section>
+
+    </form>
+  </div>
+
+  <script>
+    // -------------------- URL Params & Condition --------------------
+    const url = new URL(window.location.href);
+    const pid = url.searchParams.get("pid") || "";
+    const condParam = url.searchParams.get("cond"); // Aa/Ab/Ba/Bb
+    const IMG_HUMANOID = url.searchParams.get("imgHumanoid") || "";
+    const IMG_MACHINE  = url.searchParams.get("imgMachine")  || "";
+    const WEBHOOK = url.searchParams.get("webhook") || "";
+    const SEND_TO_SHEETS = !!WEBHOOK;
+
+    // Condition mapping
+    const CONDITIONS = ["Aa","Ab","Ba","Bb"];
+    const condition_code = CONDITIONS.includes(condParam) ? condParam : CONDITIONS[Math.floor(Math.random()*4)];
+    const F1 = condition_code[0] === "A" ? "Ostracism" : "Inclusion"; // A/B
+    const F2 = condition_code[1] === "a" ? "Humanoid" : "Machine-like"; // a/b
+
+    // Progress
+    const pages = Array.from(document.querySelectorAll(".page"));
+    let current = 0;
+    const progressBar = document.getElementById("progressBar");
+    function updateProgress() {
+      const total = pages.filter(p=>p.dataset.page !== "X").length;
+      const pct = Math.round((current) / (total-1) * 100);
+      progressBar.style.width = pct + "%";
+    }
+
+    // Consent enable
+    const consent = document.getElementById("consent");
+    const next0 = document.getElementById("next0");
+    consent.addEventListener("change", ()=> next0.disabled = !consent.checked);
+    next0.addEventListener("click", ()=> go(1));
+
+    // Page navigation
+    function go(idx){
+      pages.forEach(p=>p.classList.remove("active"));
+      const page = pages.find(p=>p.dataset.page == idx);
+      if (!page) return;
+      page.classList.add("active");
+      current = pages.indexOf(page);
+      updateProgress();
+    }
+    document.querySelectorAll("[data-next]").forEach(btn=>{
+      btn.addEventListener("click", onNext);
+    });
+    document.querySelectorAll("[data-prev]").forEach(btn=>{
+      btn.addEventListener("click", ()=> {
+        // find current page index
+        const active = document.querySelector(".page.active");
+        const idx = pages.indexOf(active);
+        if (idx>0) pages[idx-1].classList.add("active"), active.classList.remove("active"), current=idx-1, updateProgress();
+      });
+    });
+
+    // Hold timers
+    const hold1 = document.getElementById("hold1");
+    const nextInfo1 = document.getElementById("nextInfo1");
+    let t = 10;
+    const timer1 = setInterval(()=>{
+      t--; hold1.textContent = t;
+      if (t<=0){ clearInterval(timer1); nextInfo1.disabled = false; }
+    }, 1000);
+    nextInfo1.addEventListener("click", ()=> go(3));
+
+    // Labels
+    document.getElementById("labelF1").textContent = F1 === "Ostracism" ? "소외(Ostracism)" : "포함(Inclusion)";
+    document.getElementById("labelF2").textContent = F2 === "Humanoid" ? "휴머노이드" : "기계형";
+    const submitMsg = document.getElementById("submitMsg");
+    submitMsg.textContent = `제출을 누르면 응답이 CSV로 저장되고 ${SEND_TO_SHEETS ? "스프레드시트로 전송됩니다." : "선택적으로 스프레드시트로 전송됩니다."}`;
+
+    // -------------------- Scenario Texts --------------------
+    const SCN_F1 = {
+      Ostracism: `당신이 작은 레스토랑에서 서빙 직원으로 일하고 있다고 상상해 보세요. 두 명의 동료 직원과 함께 손님들에게 음식과 음료를 제공합니다. 하지만 동료 직원들은 당신에게 의도적으로 차갑게 대합니다. 근무 내내 당신에게 미소를 보이거나 말을 걸지 않습니다. 눈을 잘 마주치지 않고, 당신이 옆을 지나가도 인사나 반응 없이 조용히 지나칩니다. 심지어 당신이 오면 그 자리를 피해버립니다. 당신이 먼저 말을 걸어도 대답이 없고, 마치 당신이 없는 것처럼 행동합니다. 동료 직원들은 손님들에게 서비스를 제공하면서도, 당신과는 전혀 소통하지 않습니다.`,
+      Inclusion: `당신이 작은 레스토랑에서 서빙 직원으로 일하고 있다고 상상해 보세요. 두 명의 동료 직원과 함께 손님들에게 음식과 음료를 제공합니다. 동료 직원들은 당신에게 친근하게 대합니다. 근무 중에 자주 미소를 보이며 자연스럽게 말을 건넵니다. 눈을 편안히 마주치고, 당신이 옆을 지나가면 가볍게 인사합니다. 당신이 다가오면 함께 일 이야기를 나누려 하고, 당신이 말을 걸면 적극적으로 대답하며 대화를 이어갑니다. 동료 직원들은 당신을 팀의 소중한 구성원으로 대하며, 서로 원활하게 소통하면서 손님들에게 정성껏 서비스를 제공합니다.`
+    };
+    const SCN_F2 = {
+      Humanoid: `조금 전 동료들과의 관계에 대한 시나리오 상황과 연결하여, 이번에는 서비스 업무 상황을 계속해서 상상해주시기 바랍니다. 당신은 레스토랑에서 손님에게 음식과 음료를 서빙하는 일을 하고 있으며, 레스토랑에는 마치 사람과 비슷하게 생긴 휴머노이드 로봇이 서비스 직원으로 함께 일하고 있습니다. 어느 날 근무 중, 당신은 실수로 손님의 음식을 바닥에 떨어뜨립니다. 그러자 휴머노이드 로봇이 곧바로 다가와, “괜찮아요?”라고 걱정스럽게 물어보며, 함께 바닥을 정리하며 음식을 치우는 것을 돕습니다. 근무가 끝난 후, 로봇은 “이번 일은 누구에게나 일어날 수 있는 작은 실수일 뿐이에요, 당신은 평소에 너무 훌륭하게 서비스 업무를 수행하고 있으니 걱정마세요”라고 이야기합니다. 그리고 “당신은 빠르고 능숙하게 일을 하며, 이 업무에 아주 잘 어울리는 꼭 필요한 소중한 직원이에요. 당신 덕분에 다른 동료들의 업무도 훨씬 더 수월해지고 있어요”라고 덧붙입니다.`,
+      "Machine-like": `조금 전 동료들과의 관계에 대한 시나리오 상황과 연결하여, 이번에는 서비스 업무 상황을 계속해서 상상해주시기 바랍니다. 당신은 레스토랑에서 손님에게 음식과 음료를 서빙하는 일을 하고 있으며, 기계처럼 생긴 로봇이 서비스 직원으로 함께 일하고 있습니다. 어느 날 근무 중, 당신은 실수로 손님의 음식을 바닥에 떨어뜨립니다. 그러자 기계처럼 생긴 로봇이 곧바로 다가와, “괜찮아요?”라고 걱정스럽게 물어보며, 함께 바닥을 정리하며 음식을 치우는 것을 돕습니다. 근무가 끝난 후, 로봇은 “이번 일은 누구에게나 일어날 수 있는 작은 실수일 뿐이에요, 당신은 평소에 너무 훌륭하게 서비스 업무를 수행하고 있으니 걱정마세요”라고 이야기합니다. 그리고 “당신은 빠르고 능숙하게 일을 하며, 이 업무에 아주 잘 어울리는 꼭 필요한 소중한 직원이에요. 당신 덕분에 다른 동료들의 업무도 훨씬 더 수월해지고 있어요”라고 덧붙입니다.`
+    };
+
+    // Inject scenario & images
+    document.getElementById("scenarioF1").innerHTML = `<p>${SCN_F1[F1]}</p>`;
+    document.getElementById("scenarioF2").innerHTML = `<p>${SCN_F2[F2]}</p>`;
+
+    function imgHTML() {
+      const src = F2 === "Humanoid" ? IMG_HUMANOID : IMG_MACHINE;
+      if (!src) return "";
+      const alt = F2 === "Humanoid" ? "휴머노이드 로봇 예시" : "기계형 로봇 예시";
+      return `<img src="${src}" alt="${alt}" class="rounded-2xl w-full border mt-2">`;
+    }
+    document.getElementById("imgF2wrap1").innerHTML = imgHTML();
+    document.getElementById("imgF2wrap2").innerHTML = imgHTML();
+    document.getElementById("imgOnly").innerHTML = imgHTML();
+
+    // Q7 (scenario comprehension depends on F1)
+    const Q7wrap = document.getElementById("Q7wrap");
+    const Q7A = [
+      ["동료들이 나에게 말을 걸지 않고 무시한다", "A1"],
+      ["동료들이 나에게 말을 걸고 팀원으로 따뜻하게 대해준다", "A2"],
+      ["동료들이 나에게 반갑게 인사한다", "A3"],
+      ["동료들이 내 실수를 처리해준다", "A4"]
+    ];
+    const Q7B = [
+      ["동료들이 나에게 말을 걸지 않고 무시한다", "B1"],
+      ["동료들이 나에게 말을 걸고 팀원으로 따뜻하게 대해준다", "B2"],
+      ["동료들이 나를 도와주지 않는다", "B3"],
+      ["로봇이 내 실수를 처리해준다", "B4"]
+    ];
+    const Q7_choices = (F1 === "Ostracism") ? Q7A : Q7B;
+    Q7wrap.innerHTML = `
+      <label class="req font-medium">Q7. 시나리오에서 어떤 일이 일어났습니까?</label>
+      <div class="mt-2 grid grid-cols-1 gap-2">
+        ${Q7_choices.map(([txt,val],i)=>`
+          <label class="opt"><input type="radio" name="Q7_under" value="${txt}"> ${txt}</label>
+        `).join("")}
+      </div>
+    `;
+
+    // SQ2 robot act options (correct: 도와주며 위로해 준다)
+    document.getElementById("SQ2_robotAct").innerHTML = `
+      <label class="opt"><input type="radio" name="SQ2_robotAct" value="당신을 무시하고 아무 말도 하지 않는다"> 당신을 무시하고 아무 말도 하지 않는다</label>
+      <label class="opt"><input type="radio" name="SQ2_robotAct" value="당신의 실수를 비난한다"> 당신의 실수를 비난한다</label>
+      <label class="opt"><input type="radio" name="SQ2_robotAct" value="당신을 도와주며 위로해 준다"> 당신을 도와주며 위로해 준다</label>
+      <label class="opt"><input type="radio" name="SQ2_robotAct" value="아무 행동도 하지 않는다"> 아무 행동도 하지 않는다</label>
+    `;
+
+    // Q8~Q10 & many Likert blocks
+    const LIKERT_1_7 = ["1","2","3","4","5","6","7"];
+
+    // Helper to render Likert list
+    function renderLikertBlock(containerId, prefix, title, items){
+      const el = document.getElementById(containerId);
+      el.innerHTML = `
+        <h3 class="font-semibold">${title}</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm likert">
+            <thead>
+              <tr>
+                <th class="text-left w-1/2">문항</th>
+                ${LIKERT_1_7.map(v=>`<th>${v}</th>`).join("")}
+              </tr>
+            </thead>
+            <tbody>
+              ${items.map((txt,idx)=>`
+                <tr>
+                  <td class="text-left">${txt}</td>
+                  ${LIKERT_1_7.map(v=>`
+                    <td><input type="radio" name="${prefix}_${idx}" value="${v}" required></td>
+                  `).join("")}
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // --- Items (from PDF) ---
+    const Items = {
+      Q8_10: {
+        Q8: ["이 시나리오 속 직원의 입장이 되어 상황을 상상할 수 있다."],
+        Q9: ["동료들이 나를 팀의 일원으로 받아들이고 있다."],
+        Q10: ["나는 소외되어 있음 ↔ 포함되어 있음 중 포함에 가깝다."],
+      },
+      M1: [
+        "나는 앞으로 로봇과 팀을 이루어 함께 일할 의향이 있다.",
+        "나는 로봇과 좋은 팀을 이룰 수 있을 것 같다.",
+        "이 상황에서 나는 로봇과 협력하여 일하는 것이 효과적일 것 같다.",
+        "이 상황에서 나는 로봇과 함께 일하는 데 부담을 느끼지 않을 것 같다.",
+        "이 상황에서 로봇과의 협업은 긍정적인 경험이 될 것 같다.",
+        "이 상황에서 나는 인간 동료보다 로봇과 일하고 싶다.",
+        "이 상황에서 나는 인간 동료를 로봇으로 대체하고 싶다.",
+        "이 상황에서 나는 인간보다 로봇과 팀을 이루는 것이 더 낫다고 생각한다."
+      ],
+      M2: [
+        "이 상황에서 나는 고객들에게 더 친절하게 대한다.",
+        "이 상황에서 나는 긍정적인 태도를 보여주려고 노력한다.",
+        "이 상황에서 나는 좋은 인상을 남기기 위해 애쓴다.",
+        "나는 내 역량을 강조하려 한다.",
+        "나는 나의 전문성을 보여주기 위해 노력한다.",
+        "나는 업무에 대한 나의 능력을 더 눈에 띄게 보여주려 한다.",
+        "나는 내가 유능하다는 인상을 주기 위해 행동한다.",
+        "이러한 상황에서, 나는 동료가 어려움에 처했을 때 기꺼이 도와준다.",
+        "이러한 상황에서, 나는 동료가 일을 빨리 끝낼 수 있도록 도와준다.",
+        "이러한 상황에서, 나는 동료의 실수를 덮어주거나 대신 처리해 준다.",
+        "이러한 상황에서, 나는 고객들이 레스토랑을 좋게 기억하도록 신경 쓴다.",
+        "이러한 상황에서, 나는 레스토랑이 더 잘 운영될 수 있도록 좋은 아이디어를 제공한다.",
+        "이러한 상황에서, 나는 레스토랑의 규칙과 절차를 철저히 따른다.",
+        "이러한 상황에서, 나는 고객의 문제를 해결하기 위해 기꺼이 애쓴다.",
+        "이러한 상황에서, 나는 고객 만족을 높이기 위해 자발적으로 추가적인 노력을 한다.",
+        "이러한 상황에서, 나는 고객에게 기대 이상의 서비스를 제공하고자 노력한다."
+      ],
+      M3: [
+        "이러한 상황에서, 나는 동료 중 누군가에게 상처 주는 말을 한다.",
+        "이러한 상황에서, 나는 레스토랑에서 정한 규칙이나 지침을 따르지 않는다.",
+        "이러한 상황에서, 나는 레스토랑에서 나의 일을 열심히 하지 않거나 일부러 늦게 한다.",
+        "이러한 상황에서, 나는 레스토랑 물품이나 재료를 불필요하게 낭비한다."
+      ],
+      SQ3_4: [
+        "이 시나리오 상황이 실제처럼 이입되었다.",
+        "이 로봇은 동료로서 사회성/공감 능력이 있다."
+      ],
+      SQ6: [
+        "나는 이 로봇이 사람처럼 느껴진다.",
+        "이 로봇은 감정을 가진 존재처럼 보인다.",
+        "이 로봇은 인간적인 행동을 하는 것처럼 보인다.",
+        "이 로봇은 스스로 생각하거나 느끼는 능력이 있는 것처럼 느껴진다."
+      ],
+      SQ7: [
+        "이 로봇은 사회적인 존재처럼 느껴진다.",
+        "나는 이 로봇에게 호감을 느낀다.",
+        "나는 이 로봇과 함께 일하는 것이 즐거울 것 같다.",
+        "이 로봇은 다정하고 친근해 보인다.",
+        "이 로봇은 똑똑하다고 느껴진다.",
+        "이 로봇은 상황을 잘 이해할 것 같다.",
+        "이 로봇은 판단력이 있어 보인다.",
+        "이 로봇은 높은 인지적 능력을 가진 것처럼 보인다."
+      ],
+      M4: [
+        "나는 앞으로 이 AI 로봇과 팀을 이루어 함께 일할 의향이 있다.",
+        "나는 이 AI 로봇과 좋은 팀을 이룰 수 있을 것 같다.",
+        "나는 이 AI 로봇과 협력하여 일하는 것이 효과적일 것 같다.",
+        "나는 이 AI 로봇과 함께 일하는 데 부담을 느끼지 않을 것 같다.",
+        "이 상황에서 AI 로봇과의 협업은 긍정적인 경험이 될 것 같다.",
+        "이 상황에서 나는 인간 동료보다 AI 로봇과 일하고 싶다.",
+        "이 상황에서 나는 인간 동료를 AI 로봇으로 대체하고 싶다.",
+        "이 상황에서 나는 인간보다 AI 로봇과 팀을 이루는 것이 더 낫다고 생각한다."
+      ],
+      M5: [ // 동일 문항군(표현 약간 조정 없음)
+        "나는 고객들에게 더 친절하게 대한다.",
+        "나는 긍정적인 태도를 보여주려고 노력한다.",
+        "나는 좋은 인상을 남기기 위해 애쓴다.",
+        "나는 내 역량을 강조하고자 노력한다.",
+        "나는 나의 전문성을 보여주기 위해 노력한다.",
+        "나는 내 업무 능력을 더 눈에 띄게 보여주려 한다.",
+        "나는 내가 유능하다는 인상을 주기 위해 행동한다.",
+        "나는 동료가 어려움에 처했을 때 기꺼이 도와준다.",
+        "나는 동료가 일을 빨리 끝낼 수 있도록 도와준다.",
+        "나는 동료의 실수를 덮어주거나 대신 처리해 준다.",
+        "나는 고객들이 레스토랑을 좋게 기억하도록 신경 쓴다.",
+        "나는 레스토랑이 더 잘 운영될 수 있도록 좋은 아이디어를 제공한다.",
+        "나는 레스토랑의 규칙과 절차를 철저히 따른다.",
+        "나는 고객의 문제를 해결하기 위해 기꺼이 애쓴다.",
+        "나는 고객 만족을 높이기 위해 자발적으로 추가적인 노력을 한다.",
+        "나는 고객에게 기대 이상의 서비스를 제공하고자 노력한다."
+      ],
+      M6: [
+        "나는 동료 중 누군가에게 상처 주는 말을 한다.",
+        "나는 레스토랑에서 정한 규칙이나 지침을 따르지 않는다.",
+        "나는 레스토랑에서 나의 일을 열심히 하지 않거나 일부러 늦게 한다.",
+        "나는 레스토랑 물품이나 재료를 불필요하게 낭비한다."
+      ],
+      M7: [
+        "나는 활기차게 업무에 종사한다.",
+        "나는 일하는 동안 생기가 돌고 에너지를 느낀다.",
+        "나는 업무를 하면서 살아있다는 느낌을 받는다.",
+        "나는 정신적으로 활기찬 상태라고 느낀다.",
+        "나는 업무에 집중할 수 있는 충분한 에너지를 지닌다.",
+        "나는 열정적으로 일한다."
+      ],
+      M8: [
+        "나는 이 AI 로봇을 신뢰할 수 있다.",
+        "나는 이 AI 로봇이 나에게 해를 끼칠 것이라고는 생각하지 않는다.",
+        "이 AI 로봇은 믿고 함께 일할 수 있다고 느껴진다.",
+        "나는 이 AI 로봇에게 어느 정도 의존해도 괜찮다고 생각한다."
+      ],
+      M9: [
+        "나는 이 조직에 소속감이 느껴진다.",
+        "나는 이 팀의 일원이라고 느낀다.",
+        "나는 이 상황에서 다른 구성원들과 연결되어 있다고 느낀다.",
+        "나는 내가 존중받고 있다고 느낀다.",
+        "나는 내 존재가 가치 있다고 느낀다.",
+        "나는 내가 조직 내에서 중요한 역할을 하고 있다고 느낀다.",
+        "나는 나의 존재가 이 팀에 의미있는 존재라고 느낀다."
+      ],
+      DQ: {
+        DQ1: ["고등학교 졸업 이하","전문대 졸업","대학교 재학/졸업","대학원 이상"],
+        DQ2: ["미혼","기혼","기타"],
+        DQ3: ["4천만원 미만","4천~6천 미만","6천~8천 미만","8천~1억 미만","1억~1억2천 미만","1억2천~1억4천 미만","1억4천~1억6천 미만","1억6천~1억8천 미만","1억8천~2억 미만","2억 이상"],
+        DQ4: ["6개월 미만","6개월~1년 미만","1년~3년 미만","3년~5년 미만","5년~10년 미만","10년 이상"],
+        DQ5: ["서울","경기/인천","충청권","전라권","경상권","강원/제주","기타"],
+        DQ6: ["전혀 없음","간접경험 있음","직접 사용해본 적 있음"],
+        DQ7: ["환영/안내 접객 로봇","서빙·수거 로봇","셰프 로봇","기타"],
+        DQ8_scale: ["1","2","3","4","5","6","7"]
+      },
+      TECH: [
+        "나는 첨단기술이 내 업무 능률을 높여줄 수 있다고 믿는다.",
+        "나는 가능한 한 가장 최신 기술을 사용하고 싶다.",
+        "기술 덕분에 이동의 자유를 더 많이 누릴 수 있다고 느낀다.",
+        "컴퓨터로 업무를 처리하는 것이 시간 제약 없이 일할 수 있어 좋다.",
+        "나는 새로운 기술이 나오면 내 주변 사람들보다 먼저 사용하는 편이다.",
+        "나는 대부분의 첨단 기술 제품이나 서비스를 혼자서도 익힐 수 있다.",
+        "나는 내 관심 분야의 최신 기술 동향을 꾸준히 따라간다.",
+        "중요한 업무를 기술로 대체하는 것은 조심해야 한다고 생각한다.",
+        "많은 신기술은 사용하면 건강이나 안전상의 문제가 발생한다고 생각한다.",
+        "새로운 기술은 정부나 기업이 사람들을 감시하기 위해 만드는 것 같다.",
+        "기계를 통한 정보 전달이 정확한지 확신할 수 없다.",
+        "나는 컴퓨터로 신용카드 정보를 입력하는 것이 안전하다고 생각하지 않는다.",
+        "온라인에서 금융 거래를 하는 것은 안전하지 않다고 느낀다.",
+        "전자 및 기계로 이뤄진 모든 거래는 문서로 다시 확인되어야 한다고 생각한다."
+      ]
+    };
+
+    // Render Q8~Q10
+    (function(){
+      const wrap = document.getElementById("Q8_10");
+      // 3 rows each; render as three blocks
+      renderLikertBlock("Q8_10","Q8","Q8. 시나리오 이입 정도",[Items.Q8_10.Q8[0]]);
+      const tbl = wrap.querySelector("table"); // first
+      // append Q9, Q10 blocks
+      const tmp1 = document.createElement("div");
+      tmp1.id = "Q9block";
+      wrap.appendChild(tmp1);
+      renderLikertBlock("Q9block","Q9","Q9. 팀의 일원으로 받아들여짐 정도",[Items.Q8_10.Q9[0]]);
+      const tmp2 = document.createElement("div");
+      tmp2.id = "Q10block";
+      wrap.appendChild(tmp2);
+      renderLikertBlock("Q10block","Q10","Q10. 소외 ↔ 포함 인식",[Items.Q8_10.Q10[0]]);
+    })();
+
+    // Render M1~M3
+    renderLikertBlock("M1","M1","문1. 로봇과 협업 의향", Items.M1);
+    renderLikertBlock("M2","M2","문2. 긍정적/시민행동 의도", Items.M2);
+    renderLikertBlock("M3","M3","문3. 부정적/일탈행동 의도", Items.M3);
+
+    // Render SQ3~SQ4
+    (function(){
+      const c = document.getElementById("SQ3_4");
+      renderLikertBlock("SQ3_4","SQ3","SQ3. 시나리오 이입 정도", [Items.SQ3_4[0]]);
+      const tmp = document.createElement("div");
+      tmp.id = "SQ4block";
+      c.appendChild(tmp);
+      renderLikertBlock("SQ4block","SQ4","SQ4. 로봇의 사회성/공감 능력", [Items.SQ3_4[1]]);
+    })();
+
+    // Render SQ5~SQ7
+    (function(){
+      const c = document.getElementById("SQ5_7");
+      // SQ5: 단일 슬라이더형(1~7)로 처리
+      const sq5 = document.createElement("div");
+      sq5.innerHTML = `
+        <div>
+          <label class="req font-medium">SQ5. 이 로봇의 외형은 기계적 ↔ 인간적 중 어디에 가까운가요?</label>
+          <div class="mt-2">
+            ${LIKERT_1_7.map(v=>`
+              <label class="opt mr-3"><input type="radio" name="SQ5_appearance" value="${v}" required> ${v}</label>
+            `).join("")}
+          </div>
+        </div>
+      `;
+      c.appendChild(sq5);
+      const div6 = document.createElement("div");
+      div6.id = "SQ6block";
+      c.appendChild(div6);
+      renderLikertBlock("SQ6block","SQ6","SQ6. 외형 기반 인간다움 인식", Items.SQ6);
+      const div7 = document.createElement("div");
+      div7.id = "SQ7block";
+      c.appendChild(div7);
+      renderLikertBlock("SQ7block","SQ7","SQ7. 로봇 전반 인상(통제 변수)", Items.SQ7);
+    })();
+
+    // Render M4~M9
+    renderLikertBlock("M4","M4","문4. 해당 AI 로봇과 협업 의향", Items.M4);
+    renderLikertBlock("M5","M5","문5. 행동 의도(긍정/시민행동)", Items.M5);
+    renderLikertBlock("M6","M6","문6. 행동 의도(부정/일탈행동)", Items.M6);
+    renderLikertBlock("M7","M7","문7. 활력/에너지", Items.M7);
+    renderLikertBlock("M8","M8","문8. 로봇 신뢰", Items.M8);
+    renderLikertBlock("M9","M9","문9. 소속감/존중/의미감", Items.M9);
+
+    // Render DQ1~DQ8 & TECH
+    (function(){
+      const w = document.getElementById("DQwrap");
+      w.innerHTML = `
+        <div>
+          <label class="req font-medium">DQ1. 최종학력</label>
+          <div class="mt-2 grid grid-cols-2 gap-2">
+            ${Items.DQ.DQ1.map(v=>`<label class="opt"><input type="radio" name="DQ1" value="${v}" required> ${v}</label>`).join("")}
+          </div>
+        </div>
+        <div>
+          <label class="req font-medium">DQ2. 혼인 상태</label>
+          <div class="mt-2 grid grid-cols-3 gap-2">
+            ${Items.DQ.DQ2.map(v=>`<label class="opt"><input type="radio" name="DQ2" value="${v}" required> ${v}</label>`).join("")}
+          </div>
+        </div>
+        <div>
+          <label class="req font-medium">DQ3. 연간 총 소득(세전)</label>
+          <div class="mt-2 grid grid-cols-2 gap-2">
+            ${Items.DQ.DQ3.map(v=>`<label class="opt"><input type="radio" name="DQ3" value="${v}" required> ${v}</label>`).join("")}
+          </div>
+        </div>
+        <div>
+          <label class="req font-medium">DQ4. 업종 근무 경력</label>
+          <div class="mt-2 grid grid-cols-2 gap-2">
+            ${Items.DQ.DQ4.map(v=>`<label class="opt"><input type="radio" name="DQ4" value="${v}" required> ${v}</label>`).join("")}
+          </div>
+        </div>
+        <div>
+          <label class="req font-medium">DQ5. 근무 지역(주 근무지)</label>
+          <div class="mt-2 grid grid-cols-2 gap-2">
+            ${Items.DQ.DQ5.map(v=>`<label class="opt"><input type="radio" name="DQ5" value="${v}" required> ${v}</label>`).join("")}
+          </div>
+        </div>
+        <div>
+          <label class="req font-medium">DQ6. AI 서비스 로봇 상호작용 경험</label>
+          <div class="mt-2 grid grid-cols-1 gap-2">
+            ${Items.DQ.DQ6.map(v=>`<label class="opt"><input type="radio" name="DQ6" value="${v}" required> ${v}</label>`).join("")}
+          </div>
+        </div>
+        <div>
+          <label class="req font-medium">DQ7. 경험한 로봇 역할</label>
+          <div class="mt-2 grid grid-cols-1 gap-2">
+            ${Items.DQ.DQ7.map(v=>`<label class="opt"><input type="radio" name="DQ7" value="${v}" required> ${v}</label>`).join("")}
+          </div>
+        </div>
+        <div>
+          <label class="req font-medium">DQ8. 로봇 사용/서비스 경험 친숙도</label>
+          <div class="mt-2">
+            ${Items.DQ.DQ8_scale.map(v=>`<label class="opt mr-3"><input type="radio" name="DQ8" value="${v}" required> ${v}</label>`).join("")}
+          </div>
+        </div>
+      `;
+
+      const t = document.getElementById("TECHwrap");
+      renderLikertBlock("TECHwrap","TECH","기술 인식 및 수용 성향", Items.TECH);
+    })();
+
+    // -------------------- Validation & Navigation --------------------
+    function requireOne(nameOrId){
+      // supports radio groups by name, or single input by id
+      const byName = document.querySelectorAll(`[name="${nameOrId}"]`);
+      if (byName.length){
+        return Array.from(byName).some(i=>i.checked);
+      }
+      const el = document.getElementById(nameOrId);
+      return el && el.value !== "";
+    }
+
+    function onNext(e){
+      const active = document.querySelector(".page.active");
+      const idx = parseInt(active.dataset.page,10);
+
+      // page-level checks
+      if (idx === 1){
+        // SQ validation: 20+ age, service=예, etc.
+        const y = parseInt(document.getElementById("SQ2_birth").value,10);
+        const nowYear = new Date().getFullYear();
+        const age = isNaN(y) ? 0 : (nowYear - y);
+        if (!requireOne("SQ1_gender") || !y || !requireOne("SQ3_service")){
+          alert("필수 문항을 입력해 주세요.");
+          return;
+        }
+        if (age < 20){
+          return terminate("만 20세 미만은 조사대상이 아닙니다.");
+        }
+        const svc = document.querySelector('input[name="SQ3_service"]:checked').value;
+        if (svc !== "예"){
+          return terminate("현재 서비스업 종사자가 아니므로 조사대상이 아닙니다.");
+        }
+      }
+      if (idx === 3){
+        // Q6 must be 레스토랑; Q7 correctness by F1
+        if (!requireOne("Q6_work") || !requireOne("Q7_under") || !requireOne("Q8_0") || !requireOne("Q9_0") || !requireOne("Q10_0")){
+          alert("필수 문항을 입력해 주세요.");
+          return;
+        }
+        const w = document.querySelector('input[name="Q6_work"]:checked').value;
+        if (w !== "레스토랑"){
+          return terminate("시나리오 이해도: 근무 장소가 일치하지 않습니다.");
+        }
+        const ans = document.querySelector('input[name="Q7_under"]:checked').value;
+        const correct = (F1 === "Ostracism") ? "동료들이 나에게 말을 걸지 않고 무시한다" : "동료들이 나에게 말을 걸고 팀원으로 따뜻하게 대해준다";
+        if (ans !== correct){
+          return terminate("시나리오 이해도 문항(Q7) 정답과 일치하지 않습니다.");
+        }
+      }
+      if (idx === 5){
+        if (!requireOne("SQ1_work2") || !requireOne("SQ2_robotAct") || !requireOne("SQ3_0") || !requireOne("SQ4_0")){
+          alert("필수 문항을 입력해 주세요.");
+          return;
+        }
+        const w = document.querySelector('input[name="SQ1_work2"]:checked').value;
+        if (w !== "레스토랑"){
+          return terminate("시나리오 이해도: 근무 장소가 일치하지 않습니다.");
+        }
+        const act = document.querySelector('input[name="SQ2_robotAct"]:checked').value;
+        if (act !== "당신을 도와주며 위로해 준다"){
+          return terminate("시나리오 이해도 문항(SQ2) 정답과 일치하지 않습니다.");
+        }
+      }
+      if (idx === 6){
+        if (!requireOne("SQ5_appearance")){
+          alert("SQ5를 선택해 주세요.");
+          return;
+        }
+      }
+
+      // go next
+      const nextIdx = pages.indexOf(active) + 1;
+      if (pages[nextIdx]){
+        active.classList.remove("active");
+        pages[nextIdx].classList.add("active");
+        current = nextIdx;
+        updateProgress();
+      }
+    }
+
+    function terminate(reason){
+      pages.forEach(p=>p.classList.remove("active"));
+      const term = document.getElementById("terminated");
+      document.getElementById("termReason").textContent = reason;
+      term.style.display = "block";
+      term.classList.add("active");
+      current = pages.indexOf(term);
+      updateProgress();
+      return false;
+    }
+
+    // -------------------- Data & Export --------------------
+    function collect(){
+      const data = {};
+      // Meta
+      data.participant_id = pid || "";
+      data.condition_code = condition_code;
+      data.F1_level = F1;
+      data.F2_level = F2;
+      data.started_at = startISO;
+
+      // helpers
+      function val(name){
+        const els = document.querySelectorAll(`[name="${name}"]`);
+        if (!els.length){
+          const el = document.getElementById(name);
+          return el ? el.value : "";
+        }
+        const r = Array.from(els).find(e=>e.checked);
+        return r ? r.value : "";
+      }
+      function vals(name){ // checkbox group
+        return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(e=>e.value).join("|");
+      }
+
+      // Screening
+      data.SQ1_gender = val("SQ1_gender");
+      data.SQ2_birth = document.getElementById("SQ2_birth").value || "";
+      data.SQ3_service = val("SQ3_service");
+      data.SQ4_sector = vals("SQ4_sector");
+      data.SQ5_role = val("SQ5_role");
+
+      // Comp A/B
+      data.Q6_work = val("Q6_work");
+      data.Q7_under = val("Q7_under");
+      data.Q8_0 = val("Q8_0");
+      data.Q9_0 = val("Q9_0");
+      data.Q10_0 = val("Q10_0");
+
+      // M1..M3
+      Items.M1.forEach((_,i)=> data[`M1_${i}`] = val(`M1_${i}`));
+      Items.M2.forEach((_,i)=> data[`M2_${i}`] = val(`M2_${i}`));
+      Items.M3.forEach((_,i)=> data[`M3_${i}`] = val(`M3_${i}`));
+
+      // Comp a/b
+      data.SQ1_work2 = val("SQ1_work2");
+      data.SQ2_robotAct = val("SQ2_robotAct");
+      data.SQ3_0 = val("SQ3_0");
+      data.SQ4_0 = val("SQ4_0");
+
+      // SQ5..SQ7
+      data.SQ5_appearance = val("SQ5_appearance");
+      Items.SQ6.forEach((_,i)=> data[`SQ6_${i}`] = val(`SQ6_${i}`));
+      Items.SQ7.forEach((_,i)=> data[`SQ7_${i}`] = val(`SQ7_${i}`));
+
+      // M4..M9
+      Items.M4.forEach((_,i)=> data[`M4_${i}`] = val(`M4_${i}`));
+      Items.M5.forEach((_,i)=> data[`M5_${i}`] = val(`M5_${i}`));
+      Items.M6.forEach((_,i)=> data[`M6_${i}`] = val(`M6_${i}`));
+      Items.M7.forEach((_,i)=> data[`M7_${i}`] = val(`M7_${i}`));
+      Items.M8.forEach((_,i)=> data[`M8_${i}`] = val(`M8_${i}`));
+      Items.M9.forEach((_,i)=> data[`M9_${i}`] = val(`M9_${i}`));
+
+      // DQ
+      ["DQ1","DQ2","DQ3","DQ4","DQ5","DQ6","DQ7","DQ8"].forEach(k=> data[k]=val(k));
+
+      // TECH
+      Items.TECH.forEach((_,i)=> data[`TECH_${i}`] = val(`TECH_${i}`));
+
+      return data;
+    }
+
+    // Export helpers: coding & column order
+    function normalizeForExport(payload){
+      const likertPrefixes = [
+        'Q8_', 'Q9_', 'Q10_', 'M1_', 'M2_', 'M3_', 'M4_', 'M5_', 'M6_', 'M7_', 'M8_', 'M9_',
+        'SQ3_', 'SQ4_', 'SQ5_', 'SQ6_', 'SQ7_', 'DQ8', 'TECH_'
+      ];
+      const obj = { ...payload };
+      Object.keys(obj).forEach(k=>{
+        if (likertPrefixes.some(p=>k.startsWith(p))){
+          const n = parseInt(String(obj[k]),10);
+          if(!isNaN(n)) obj[k]=n;
+        }
+      });
+      obj.finished_at = new Date().toISOString();
+      obj.user_agent = navigator.userAgent;
+      const ordered = {};
+      exportKeys().forEach(k=> ordered[k] = obj[k] ?? "");
+      return ordered;
+    }
+    function exportKeys(){
+      const meta = ['participant_id','condition_code','F1_level','F2_level','started_at','finished_at','user_agent'];
+      const screen = ['SQ1_gender','SQ2_birth','SQ3_service','SQ4_sector','SQ5_role'];
+      const compAB = ['Q6_work','Q7_under','Q8_0','Q9_0','Q10_0'];
+      const M1 = keys('M1',8), M2 = keys('M2',16), M3 = keys('M3',4);
+      const compab = ['SQ1_work2','SQ2_robotAct','SQ3_0','SQ4_0'];
+      const SQ5 = ['SQ5_appearance'];
+      const SQ6 = keys('SQ6',4), SQ7 = keys('SQ7',8);
+      const M4 = keys('M4',8), M5 = keys('M5',16), M6 = keys('M6',4), M7 = keys('M7',6), M8 = keys('M8',4), M9 = keys('M9',7);
+      const DQ = ['DQ1','DQ2','DQ3','DQ4','DQ5','DQ6','DQ7','DQ8'];
+      const TECH = keys('TECH',14);
+      return [...meta, ...screen, ...compAB, ...M1, ...M2, ...M3, ...compab, ...SQ5, ...SQ6, ...SQ7, ...M4, ...M5, ...M6, ...M7, ...M8, ...M9, ...DQ, ...TECH];
+    }
+    function keys(prefix, n){ return Array.from({length:n},(_,i)=>`${prefix}_${i}`); }
+
+    function escapeCSV(value){
+      const s = String(value ?? "");
+      if (s.includes(",") || s.includes("\n") || s.includes('"')){
+        return '"' + s.replaceAll('"','""') + '"';
+      }
+      return s;
+    }
+    function downloadCSV(obj){
+      const headers = Object.keys(obj);
+      const values = headers.map(k=> escapeCSV(obj[k]));
+      const csv = headers.join(",") + "\n" + values.join(",");
+      const blob = new Blob([csv], {type:"text/csv;charset=utf-8;"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `study1_${obj.participant_id || "anon"}_${obj.condition_code}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function sendWebhook(obj){
+      if (!SEND_TO_SHEETS) return;
+      try{
+        await fetch(WEBHOOK, {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify(obj),
+          mode: 'no-cors'
+        });
+      }catch(e){
+        console.error("Webhook error:", e);
+      }
+    }
+
+    // Submit
+    const startISO = new Date().toISOString();
+    document.getElementById("submitBtn").addEventListener("click", async ()=>{
+      const payload = collect();
+      const coded = normalizeForExport(payload);
+      downloadCSV(coded);
+      await sendWebhook(coded);
+      alert("제출되었습니다. 참여해 주셔서 감사합니다.");
+    });
+
+    // -------------------- End --------------------
+  </script>
+</body>
+</html>
